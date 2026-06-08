@@ -8,21 +8,15 @@ class BookCreate(BaseModel):
   """
 
     도서 등록 요청 스키마입니다.
-
     이 클래스는 POST /books 요청에서 클라이언트가 보내야 할
-
     JSON 데이터의 구조를 정의합니다.
-
     예:
-
     {
-
         "title": "파이썬 완전 정복",
         "author": "홍길동",
         "price": 28000,
         "category": "프로그래밍"
     }
-
     Django의 Form 또는 DRF Serializer와 비슷한 역할입니다.
 
   """
@@ -63,6 +57,21 @@ class BookCreate(BaseModel):
         }
 
     }
-  
+
+
+
+
+# ================================================
+# 도서 응답 스키마 - 도서 등록, 도서 검색, 수정의 결과 용 스키마 
+# ================================================
+class BookResponse(BaseModel) : 
+  """
+  도서 응답 스키마 
+  """
+  id:int
+  title:str
+  author:str
+  price:int
+  category:str
 
 
