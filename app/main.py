@@ -1,0 +1,91 @@
+# ============================================================
+# 파일 위치: app/main.py
+# 실행 방법: uvicorn app.main:app --reload
+# ============================================================
+
+# FastAPI:
+# - FastAPI 애플리케이션 객체를 만들 때 사용합니다.
+# - 이 객체에 GET, POST, PUT, DELETE 같은 API 주소를 등록합니다.
+#
+
+# HTTPException:
+# - API 처리 중 오류가 발생했을 때 HTTP 상태 코드와 메시지를 반환할 때 사용합니다.s
+# - 예: 없는 도서를 조회하면 404 Not Found를 반환합니다.
+#
+
+# Path:
+# - URL 경로에 포함되는 값을 검증할 때 사용합니다.
+# - 예: /books/1 에서 1은 book_id라는 Path Parameter입니다.
+#
+
+# Query:
+# - URL 뒤에 ?key=value 형태로 붙는 값을 검증할 때 사용합니다.
+# - 예: /books?category=프로그래밍 에서 category는 Query Parameter입니다.
+
+from fastapi import FastAPI, HTTPException, Query, Path
+from pydantic import BaseModel, Field # 요청 데이터와 응답 데이터의 구조를 정의 할때 사용
+
+# List:
+# - 여러 개의 데이터를 리스트 형태로 반환할 때 타입 힌트로 사용합니다.
+# - 예: List[BookResponse]는 BookResponse 여러 개를 담은 리스트라는 뜻입니다.
+#
+# Optional:
+# - 값이 있을 수도 있고 없을 수도 있음을 의미합니다.
+# - 예: Optional[str]은 문자열이거나 None일 수 있습니다.
+from typing import List, Optional # 데이터를 여러개 담을수 있는 컬렉션 객체
+
+# FastAPI 객체 생성
+app = FastAPI(
+  title="도서관리 API", 
+  description="FastAPI 기초 실습 - 도서관리 CRUD를 할 수 있는 앤드 포인트",
+  version="1.0.0"
+)
+
+# DB 대신 사용할 딕셔너리
+books_db: dict = {}
+# 새 도서를 등록할때 사용할 id
+next_id = 1
+
+# ================================================
+# 도서 등록 요청 스키마
+# ============================================
+
+class BookCreate(BaseModel):
+  """
+
+    도서 등록 요청 스키마입니다.
+
+    이 클래스는 POST /books 요청에서 클라이언트가 보내야 할
+
+    JSON 데이터의 구조를 정의합니다.
+
+    예:
+
+    {
+
+        "title": "파이썬 완전 정복",
+        "author": "홍길동",
+        "price": 28000,
+        "category": "프로그래밍"
+    }
+
+    Django의 Form 또는 DRF Serializer와 비슷한 역할입니다.
+
+  """
+  title:str = Field(
+    ...,  # 필수 요소 
+    min_length=1,    # 최소 문자 길이
+    description="도서 제목"
+  )
+  
+  author:str = Field(
+    ...,
+    min_length=1,
+    description="도서 저자"
+  )
+  
+  price:int = Field(
+    
+  )
+
+
