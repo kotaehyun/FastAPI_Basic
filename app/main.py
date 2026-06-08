@@ -1,6 +1,8 @@
 # ============================================================
 # 파일 위치: app/main.py
-# 실행 방법: uvicorn app.main:app --reload
+# 실행 방법:
+#   - app 폴더에서: uvicorn main:app --reload
+#   - 프로젝트 루트에서: uvicorn app.main:app --reload
 # ============================================================
 
 # FastAPI:
@@ -33,6 +35,7 @@ from pydantic import BaseModel, Field # 요청 데이터와 응답 데이터의 
 # - 값이 있을 수도 있고 없을 수도 있음을 의미합니다.
 # - 예: Optional[str]은 문자열이거나 None일 수 있습니다.
 from typing import List, Optional # 데이터를 여러개 담을수 있는 컬렉션 객체
+from schemas.BookCreate import BookCreate
 
 # FastAPI 객체 생성
 app = FastAPI(
@@ -46,46 +49,30 @@ books_db: dict = {}
 # 새 도서를 등록할때 사용할 id
 next_id = 1
 
-# ================================================
-# 도서 등록 요청 스키마
-# ============================================
-
-class BookCreate(BaseModel):
+# --------------------------------------------------
+# 서버 상태 확인용 API
+# --------------------------------------------------
+@app.get("/health", summary="서버 상태 확인", tags=["시스템", "건강"])
+def health_check() :
   """
 
-    도서 등록 요청 스키마입니다.
-
-    이 클래스는 POST /books 요청에서 클라이언트가 보내야 할
-
-    JSON 데이터의 구조를 정의합니다.
-
+    서버가 정상적으로 실행 중인지 확인하는 API입니다.
+    실무에서는 health check API를 자주 사용합니다.
     예:
+      - 서버 배포 후 정상 실행 여부 확인
+      - 로드밸런서가 서버 상태 확인
+      - 모니터링 시스템이 주기적으로 호출
+    요청:
+      GET /health
 
+    응답:
     {
-
-        "title": "파이썬 완전 정복",
-        "author": "홍길동",
-        "price": 28000,
-        "category": "프로그래밍"
+        "status": "ok",
+        "version": "1.0.0"
     }
 
-    Django의 Form 또는 DRF Serializer와 비슷한 역할입니다.
-
   """
-  title:str = Field(
-    ...,  # 필수 요소 
-    min_length=1,    # 최소 문자 길이
-    description="도서 제목"
-  )
   
-  author:str = Field(
-    ...,
-    min_length=1,
-    description="도서 저자"
-  )
+  # dictionary를 FastAPI가 자동으로 json으로 변환한다.
+  return {"status" : "ok", "version" : "1.0.0"}
   
-  price:int = Field(
-    
-  )
-
-
